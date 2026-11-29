@@ -19,6 +19,15 @@ d3.csv("data/timeline.csv", d => ({
 
     data = data.filter(d => d.date && Number.isFinite(d.amount));
 
+    const highest = data.reduce((a, b) =>
+    a.amount > b.amount ? a : b
+    );
+    const lowest = data.reduce((a, b) =>
+    a.amount < b.amount ? a : b
+    );
+
+    
+
     const x = d3.scaleTime()
         .domain(d3.extent(data, d => d.date))
         .range([0, width]);
@@ -39,19 +48,30 @@ d3.csv("data/timeline.csv", d => ({
         .x(d => x(d.date))
         .y(d => y(d.amount));
 
-    chart.append("path")
+    
+    const path = chart.append("path")
         .datum(data)
         .attr("fill", "none")
-        .attr("stroke", "#34765a")
+        .attr("stroke", "#255d46")
         .attr("stroke-width", 3)
         .attr("d", line);
 
+    const MaxLen = path.node().getTotalLength();
+
+    path
+        .attr("stroke-dasharray", MaxLen)
+        .attr("stroke-dashoffset", MaxLen)
+        .transition()
+        .duration(5525)
+        .attr("stroke-dashoffset", 0);
+
+    
     const tooltip = d3.select("#timeline-chart")
         .append("div")
         .style("position", "absolute")
         .style("background", "white")
         .style("padding", "8px")
-        .style("border", "1px solid #ccc")
+        .style("border", "1px solid #af7070")
         .style("pointer-events", "none")
         .style("opacity", 0);
 
@@ -75,11 +95,23 @@ d3.csv("data/timeline.csv", d => ({
             }
         })
 
+    chart.append("circle")
+        .attr("cx", x(highest.date))
+        .attr("cy", y(highest.amount))
+        .attr("r", 6)
+        .attr("fill", "red");
+
+    chart.append("circle")
+        .attr("cx", x(lowest.date))
+        .attr("cy", y(lowest.amount))
+        .attr("r", 6)
+        .attr("fill", "green");
+
     chart.append("text")
         .attr("x", width / 2)
         .attr("y", height + 50)
         .attr("text-anchor", "middle")
-        .text("Date");
+        .text("Date By Month");
 
     chart.append("text")
         .attr("transform", "rotate(-90)")
@@ -87,6 +119,8 @@ d3.csv("data/timeline.csv", d => ({
         .attr("y", -50)
         .attr("text-anchor", "middle")
         .text("Average SO₂ emissions (lbs/hr)");
+
+
 
 }).catch(error => console.error("Timeline error:", error));
 
