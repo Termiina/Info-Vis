@@ -129,10 +129,13 @@ section p {
     position: relative;
     min-height: 450px;
     margin-top: 35px;
+    margin-bottom: 25px;
     padding: 25px;
     background: #f5f7f3;
     border: 1px solid #e0e5dd;
     border-radius: 8px;
+    color: #777d71;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* Resources */
