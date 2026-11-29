@@ -164,6 +164,9 @@ footer {
     font-size: 13px;
 }
 
+#timeline-chart {
+    position: relative;
+}
 
 /* Pennsylvania SO2 Map */
 

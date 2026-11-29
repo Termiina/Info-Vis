@@ -46,6 +46,35 @@ d3.csv("data/timeline.csv", d => ({
         .attr("stroke-width", 3)
         .attr("d", line);
 
+    const tooltip = d3.select("#timeline-chart")
+        .append("div")
+        .style("position", "absolute")
+        .style("background", "white")
+        .style("padding", "8px")
+        .style("border", "1px solid #ccc")
+        .style("pointer-events", "none")
+        .style("opacity", 0);
+
+    chart.append("rect")
+        .attr("width", width)
+        .attr("height", height)
+        .attr("fill", "transparent")
+        .on("mousemove", function (event) {
+            const [mx, my] = d3.pointer(event, this);
+            const date = x.invert(mx);
+            const d = data.reduce((a, b) =>
+                Math.abs(b.date - date) < Math.abs(a.date - date) ? b : a
+            );
+            if (Math.abs(x(d.date) - mx) < 20 && Math.abs(y(d.amount) - my) < 20) {
+                tooltip.style("opacity", 1)
+                    .html(`${d3.timeFormat("%m/%d/%y")(d.date)}<br>Emissions: ${d.amount.toFixed(2)} lbs/hr`)
+                    .style("left", `${mx + margin.left + 15}px`)
+                    .style("top", `${my + margin.top - 60}px`);
+            } else {
+                tooltip.style("opacity", 0);
+            }
+        })
+
     chart.append("text")
         .attr("x", width / 2)
         .attr("y", height + 50)
@@ -60,3 +89,4 @@ d3.csv("data/timeline.csv", d => ({
         .text("Average SO₂ emissions (lbs/hr)");
 
 }).catch(error => console.error("Timeline error:", error));
+
