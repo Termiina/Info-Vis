@@ -5,7 +5,7 @@
     mapContainer.html("");
 
     // Available data is January through September 2025
-    const years = ["2025"];
+    //const years = ["2025"];
 
     const months = [
         { value: "all", label: "All Months" },
@@ -43,11 +43,6 @@
             </div>
 
             <div class="map-filters">
-                <label>
-                    Select Year
-                    <select id="map-year"></select>
-                </label>
-
                 <label>
                     Select Month
                     <select id="map-month"></select>
@@ -89,15 +84,17 @@
     `);
 
     // Populate dropdowns
-    const yearSelect = d3.select("#map-year");
+    //const yearSelect = d3.select("#map-year");
     const monthSelect = d3.select("#map-month");
 
+    /*
     yearSelect.selectAll("option")
         .data(years)
         .enter()
         .append("option")
         .attr("value", d => d)
         .text(d => d);
+    */
 
     monthSelect.selectAll("option")
         .data(months)
@@ -117,165 +114,170 @@
             date: d3.timeParse("%m/%d/%Y")(d["Report Date"])
         }))
     ])
-    .then(([topology, locations, emissions]) => {
+        .then(([topology, locations, emissions]) => {
 
-        // Convert US map data
-        const states = topojson.feature(
-            topology,
-            topology.objects.states
-        );
-
-        const pennsylvania = states.features.find(
-            d => String(d.id).padStart(2, "0") === "42"
-        );
-
-        if (!pennsylvania) {
-            throw new Error("Pennsylvania could not be found.");
-        }
-
-        // Only use lbs/hr measurements
-        const filteredEmissions = emissions.filter(d =>
-            d.unit === "lbs/hr" &&
-            d.date &&
-            Number.isFinite(d.amount)
-        );
-
-        // Map projection
-        const svg = d3.select("#pa-map");
-
-        const projection = d3.geoMercator()
-            .fitExtent(
-                [[25, 25], [625, 455]],
-                pennsylvania
+            // Convert US map data
+            const states = topojson.feature(
+                topology,
+                topology.objects.states
             );
 
-        const path = d3.geoPath(projection);
+            const pennsylvania = states.features.find(
+                d => String(d.id).padStart(2, "0") === "42"
+            );
 
-        // Draw Pennsylvania
-        svg.append("path")
-            .datum(pennsylvania)
-            .attr("d", path)
-            .attr("fill", "#f7f7ed")
-            .attr("stroke", "#9ca995")
-            .attr("stroke-width", 2);
+            if (!pennsylvania) {
+                throw new Error("Pennsylvania could not be found.");
+            }
 
-        // Add state name
-        svg.append("text")
-            .attr("x", 325)
-            .attr("y", 245)
-            .attr("text-anchor", "middle")
-            .attr("fill", "#a4aa9b")
-            .attr("font-size", 18)
-            .attr("letter-spacing", 5)
-            .text("PENNSYLVANIA");
+            // Only use lbs/hr measurements
+            const filteredEmissions = emissions.filter(d =>
+                d.unit === "lbs/hr" &&
+                d.date &&
+                Number.isFinite(d.amount)
+            );
 
-        // Convert location coordinates
-        locations.forEach(d => {
-            d.Latitude = +d.Latitude;
-            d.Longitude = +d.Longitude;
-        });
+            // Map projection
+            const svg = d3.select("#pa-map");
 
-        // Create marker layer
-        const markerLayer = svg.append("g");
+            const projection = d3.geoMercator()
+                .fitExtent(
+                    [[25, 25], [625, 455]],
+                    pennsylvania
+                );
 
-        // Filter and average data for selected period
-        function updateMap() {
+            const path = d3.geoPath(projection);
 
-            const selectedYear = +yearSelect.property("value");
-            const selectedMonth = monthSelect.property("value");
+            // Draw Pennsylvania
+            svg.append("path")
+                .datum(pennsylvania)
+                .attr("d", path)
+                .attr("fill", "#f7f7ed")
+                .attr("stroke", "#9ca995")
+                .attr("stroke-width", 2);
 
-            const selectedData = filteredEmissions.filter(d => {
-                const correctYear =
-                    d.date.getFullYear() === selectedYear;
+            // Add state name
+            svg.append("text")
+                .attr("x", 325)
+                .attr("y", 245)
+                .attr("text-anchor", "middle")
+                .attr("fill", "#a4aa9b")
+                .attr("font-size", 18)
+                .attr("letter-spacing", 5)
+                .text("PENNSYLVANIA");
 
-                const correctMonth =
-                    selectedMonth === "all" ||
-                    d.date.getMonth() === +selectedMonth;
-
-                return correctYear && correctMonth;
+            // Convert location coordinates
+            locations.forEach(d => {
+                d.Latitude = +d.Latitude;
+                d.Longitude = +d.Longitude;
             });
 
-            // Calculate average measurement per facility
-            const averages = d3.rollup(
-                selectedData,
-                values => ({
-                    average: d3.mean(values, d => d.amount),
-                    count: values.length,
-                    latestDate: d3.max(values, d => d.date)
-                }),
-                d => d.facility
-            );
+            // Create marker layer
+            const markerLayer = svg.append("g");
 
-            // Join averages to locations
-            const mapData = locations.map(location => {
-                const result = averages.get(location["Facility Name"]);
+            // Filter and average data for selected period
+            function updateMap() {
 
-                return {
-                    ...location,
-                    average: result ? result.average : null,
-                    count: result ? result.count : 0,
-                    latestDate: result ? result.latestDate : null
-                };
-            });
+                //const selectedYear = +yearSelect.property("value");
+                const selectedMonth = monthSelect.property("value");
 
-            const available = mapData.filter(d =>
-                d.average !== null
-            );
+                /*
+                const selectedData = filteredEmissions.filter(d => {
+                    const correctYear =
+                        d.date.getFullYear() === selectedYear;
+    
+                    const correctMonth =
+                        selectedMonth === "all" ||
+                        d.date.getMonth() === +selectedMonth;
+    
+                    return correctYear && correctMonth;
+                */
+                const selectedData = filteredEmissions.filter(d => {
+                    return selectedMonth === "all" ||
+                        d.date.getMonth() === +selectedMonth;
+                });
 
-            // Group values into four relative levels
-            const colorScale = available.length
-                ? d3.scaleQuantile()
-                    .domain(available.map(d => d.average))
-                    .range(colors)
-                : null;
+    // Calculate average measurement per facility
+    const averages = d3.rollup(
+        selectedData,
+        values => ({
+            average: d3.mean(values, d => d.amount),
+            count: values.length,
+            latestDate: d3.max(values, d => d.date)
+        }),
+        d => d.facility
+    );
 
-            // Draw markers
-            const dots = markerLayer.selectAll("circle")
-                .data(mapData, d => d["Facility Name"]);
+    // Join averages to locations
+    const mapData = locations.map(location => {
+        const result = averages.get(location["Facility Name"]);
 
-            dots.exit().remove();
+        return {
+            ...location,
+            average: result ? result.average : null,
+            count: result ? result.count : 0,
+            latestDate: result ? result.latestDate : null
+        };
+    });
 
-            dots.enter()
-                .append("circle")
-                .merge(dots)
-                .attr("cx", d =>
-                    projection([d.Longitude, d.Latitude])[0]
-                )
-                .attr("cy", d =>
-                    projection([d.Longitude, d.Latitude])[1]
-                )
-                .attr("r", d => d.average === null ? 5 : 8)
-                .attr("fill", d =>
-                    d.average === null
-                        ? "#b7bdb2"
-                        : colorScale(d.average)
-                )
-                .attr("stroke", "white")
-                .attr("stroke-width", 2)
-                .style("cursor", "pointer")
-                .on("click", function(event, d) {
+    const available = mapData.filter(d =>
+        d.average !== null
+    );
 
-                    markerLayer.selectAll("circle")
-                        .attr("stroke-width", 2);
+    // Group values into four relative levels
+    const colorScale = available.length
+        ? d3.scaleQuantile()
+            .domain(available.map(d => d.average))
+            .range(colors)
+        : null;
 
-                    d3.select(this)
-                        .attr("stroke", "#193d32")
-                        .attr("stroke-width", 3);
+    // Draw markers
+    const dots = markerLayer.selectAll("circle")
+        .data(mapData, d => d["Facility Name"]);
 
-                    const popup = d3.select("#map-popup");
+    dots.exit().remove();
 
-                    if (d.average === null) {
-                        popup.html(`
+    dots.enter()
+        .append("circle")
+        .merge(dots)
+        .attr("cx", d =>
+            projection([d.Longitude, d.Latitude])[0]
+        )
+        .attr("cy", d =>
+            projection([d.Longitude, d.Latitude])[1]
+        )
+        .attr("r", d => d.average === null ? 5 : 8)
+        .attr("fill", d =>
+            d.average === null
+                ? "#b7bdb2"
+                : colorScale(d.average)
+        )
+        .attr("stroke", "white")
+        .attr("stroke-width", 2)
+        .style("cursor", "pointer")
+        .on("click", function (event, d) {
+
+            markerLayer.selectAll("circle")
+                .attr("stroke-width", 2);
+
+            d3.select(this)
+                .attr("stroke", "#193d32")
+                .attr("stroke-width", 3);
+
+            const popup = d3.select("#map-popup");
+
+            if (d.average === null) {
+                popup.html(`
                             <button class="popup-close">×</button>
                             <h3>${d["Facility Name"]}</h3>
                             <p>${d["County Name"]} County, PA</p>
                             <p>No SO₂ measurements found for this period.</p>
                         `);
-                    } else {
-                        const color = colorScale(d.average);
-                        const level = levels[colors.indexOf(color)];
+            } else {
+                const color = colorScale(d.average);
+                const level = levels[colors.indexOf(color)];
 
-                        popup.html(`
+                popup.html(`
                             <button class="popup-close">×</button>
                             <h3>${d.City || d["Facility Name"]}</h3>
                             <p>${d["County Name"]} County, PA</p>
@@ -294,31 +296,31 @@
                             </p>
                             <small>Average reported measurement for the selected period.</small>
                         `);
-                    }
+            }
 
-                    popup.style("display", "block");
+            popup.style("display", "block");
 
-                    popup.select(".popup-close")
-                        .on("click", () => {
-                            popup.style("display", "none");
-                            markerLayer.selectAll("circle")
-                                .attr("stroke", "white")
-                                .attr("stroke-width", 2);
-                        });
+            popup.select(".popup-close")
+                .on("click", () => {
+                    popup.style("display", "none");
+                    markerLayer.selectAll("circle")
+                        .attr("stroke", "white")
+                        .attr("stroke-width", 2);
                 });
+        });
 
-            // Update legend counts
-            const counts = colors.map(color =>
-                available.filter(d => colorScale(d.average) === color).length
-            );
+    // Update legend counts
+    const counts = colors.map(color =>
+        available.filter(d => colorScale(d.average) === color).length
+    );
 
-            d3.select("#map-legend").html("");
+    d3.select("#map-legend").html("");
 
-            colors.forEach((color, i) => {
-                d3.select("#map-legend")
-                    .append("div")
-                    .attr("class", "legend-row")
-                    .html(`
+    colors.forEach((color, i) => {
+        d3.select("#map-legend")
+            .append("div")
+            .attr("class", "legend-row")
+            .html(`
                         <span class="legend-dot"
                             style="background:${color}"></span>
                         <div>
@@ -327,39 +329,39 @@
                         </div>
                         <span class="legend-count">${counts[i]}</span>
                     `);
-            });
-
-            const monthLabel = months.find(
-                d => d.value === selectedMonth
-            ).label;
-
-            d3.select("#map-date-label")
-                .text(
-                    selectedMonth === "all"
-                        ? `2025 • All available months • ${available.length} facilities`
-                        : `${monthLabel} 2025 • ${available.length} facilities`
-                );
-
-            d3.select("#map-popup")
-                .style("display", "none");
-
-            console.log("Map updated:", monthLabel, available.length);
-        }
-
-        // Update when dropdown changes
-        yearSelect.on("change", updateMap);
-        monthSelect.on("change", updateMap);
-
-        // Initial map
-        updateMap();
-
-    })
-    .catch(error => {
-        console.error("Map error:", error);
-
-        mapContainer.append("p")
-            .style("color", "red")
-            .text("Map could not load. Check the browser console.");
     });
 
-})();
+    const monthLabel = months.find(
+        d => d.value === selectedMonth
+    ).label;
+
+    d3.select("#map-date-label")
+        .text(
+            selectedMonth === "all"
+                ? `2025 • All available months • ${available.length} facilities`
+                : `${monthLabel} 2025 • ${available.length} facilities`
+        );
+
+    d3.select("#map-popup")
+        .style("display", "none");
+
+    console.log("Map updated:", monthLabel, available.length);
+}
+
+        // Update when dropdown changes
+        //yearSelect.on("change", updateMap);
+monthSelect.on("change", updateMap);
+
+// Initial map
+updateMap();
+
+    })
+    .catch (error => {
+    console.error("Map error:", error);
+
+    mapContainer.append("p")
+        .style("color", "red")
+        .text("Map could not load. Check the browser console.");
+});
+
+}) ();
