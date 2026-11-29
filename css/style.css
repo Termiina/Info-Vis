@@ -126,6 +126,7 @@ section p {
 
 /* Charts */
 .chart-container {
+    position: relative;
     min-height: 450px;
     margin-top: 35px;
     padding: 25px;
@@ -165,4 +166,238 @@ footer {
 
 #timeline-chart {
     position: relative;
+}
+
+/* Pennsylvania SO2 Map */
+
+#map-chart {
+    position: relative;
+    background: #f7f8f1;
+    padding: 25px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.map-heading h3 {
+    margin: 0;
+    color: #294c3b;
+    font-size: 23px;
+}
+
+.map-heading p {
+    color: #777d71;
+    margin-top: 8px;
+}
+
+.map-filters {
+    display: flex;
+    gap: 15px;
+}
+
+.map-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #777d71;
+    font-size: 12px;
+}
+
+.map-filters select {
+    padding: 10px;
+    min-width: 125px;
+    border: 1px solid #d9ded3;
+    border-radius: 6px;
+    background: white;
+    color: #294c3b;
+}
+
+.map-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.map-panel {
+    position: relative;
+    background: #e6ebdf;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.map-caption {
+    color: #788171;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 8px;
+}
+
+#pa-map {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.map-sidebar {
+    padding: 15px 5px;
+    color: #294c3b;
+}
+
+.map-sidebar h3 {
+    margin-top: 0;
+}
+
+.map-sidebar p {
+    color: #777d71;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.legend-title {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e1e5dc;
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-row strong {
+    display: block;
+    font-size: 13px;
+}
+
+.legend-row small {
+    display: block;
+    color: #858b80;
+    font-size: 10px;
+}
+
+.legend-count {
+    margin-left: auto;
+    color: #777d71;
+}
+
+.map-note {
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid #e1e5dc;
+    color: #858b80;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.map-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #e1e5dc;
+    color: #858b80;
+    font-size: 11px;
+}
+
+.map-popup {
+    display: none;
+    position: absolute;
+    z-index: 5;
+    top: 22%;
+    left: 35%;
+    width: 230px;
+    padding: 20px;
+    background: #fbfcf6;
+    border: 1px solid #e0e5da;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px #0002;
+    color: #294c3b;
+}
+
+.map-popup h3 {
+    margin: 0 0 5px;
+}
+
+.map-popup p {
+    color: #777d71;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.map-popup hr {
+    border: 0;
+    border-top: 1px solid #e1e5dc;
+    margin: 15px 0;
+}
+
+.popup-value {
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.popup-value small {
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.level-tag {
+    display: inline-block;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+.popup-close {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #777d71;
+}
+
+@media (max-width: 750px) {
+    .map-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .map-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .map-filters {
+        flex-wrap: wrap;
+    }
+
+    .map-popup {
+        left: 15%;
+        width: 200px;
+    }
 }
