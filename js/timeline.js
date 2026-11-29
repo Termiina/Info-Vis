@@ -12,6 +12,16 @@ const svg = d3.select("#timeline-chart")
 const chart = svg.append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
+chart.append("text")
+    .attr("x", width / 2)
+    .attr("y", -5)
+    .attr("text-anchor", "middle")
+    .attr("fill", "#193d32")
+    .style("font-family", "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif")
+    .style("font-size", "20px")
+    .style("font-weight", "bold")
+    .text("Sulfur Dioxide Emissions Across Sites in Pennsylvania (CEMS)");
+
 d3.csv("data/timeline.csv", d => ({
     date: d3.timeParse("%Y-%m-%d")(d["Report Date"]),
     amount: +d.Amount
@@ -20,13 +30,13 @@ d3.csv("data/timeline.csv", d => ({
     data = data.filter(d => d.date && Number.isFinite(d.amount));
 
     const highest = data.reduce((a, b) =>
-    a.amount > b.amount ? a : b
+        a.amount > b.amount ? a : b
     );
     const lowest = data.reduce((a, b) =>
-    a.amount < b.amount ? a : b
+        a.amount < b.amount ? a : b
     );
 
-    
+
 
     const x = d3.scaleTime()
         .domain(d3.extent(data, d => d.date))
@@ -48,7 +58,7 @@ d3.csv("data/timeline.csv", d => ({
         .x(d => x(d.date))
         .y(d => y(d.amount));
 
-    
+
     const path = chart.append("path")
         .datum(data)
         .attr("fill", "none")
@@ -65,7 +75,7 @@ d3.csv("data/timeline.csv", d => ({
         .duration(5525)
         .attr("stroke-dashoffset", 0);
 
-    
+
     const tooltip = d3.select("#timeline-chart")
         .append("div")
         .style("position", "absolute")
@@ -110,6 +120,8 @@ d3.csv("data/timeline.csv", d => ({
     chart.append("text")
         .attr("x", width / 2)
         .attr("y", height + 50)
+        .attr("fill", "#193d32")
+        .style("font-family", "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif")
         .attr("text-anchor", "middle")
         .text("Date By Month");
 
@@ -117,6 +129,8 @@ d3.csv("data/timeline.csv", d => ({
         .attr("transform", "rotate(-90)")
         .attr("x", -height / 2)
         .attr("y", -50)
+        .attr("fill", "#193d32")
+        .style("font-family", "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif")
         .attr("text-anchor", "middle")
         .text("Average SO₂ emissions (lbs/hr)");
 
